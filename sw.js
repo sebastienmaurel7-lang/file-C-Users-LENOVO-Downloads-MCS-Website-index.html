@@ -1,4 +1,4 @@
-const V='ims-25',IMG='ims-img-1',MAX=60;
+const V='ims-26',IMG='ims-img-1',MAX=60;
 const BASE=['./','index.html','application.js','commun.js','commun.css','parc.js','pieces.js','installer.js','manifest.json','icones/192.png','img/logo_ligne.webp'];
 const LOURD=['site/index.html','site/contenu.js','site/site.js','site/commun.js','site/commun.css','site/img/logo_ligne.webp','site/img/meandres.webp','site/img/meandres-tel.webp','site/img/fleuve.webp','img/ph-sondeuse.webp','img/ph-concassage.webp','img/ph-carottes.webp','img/ph-carriere.webp','site/img/ph-sondeuse.webp','site/img/ph-concassage.webp','site/img/ph-carottes.webp','site/img/ph-carriere.webp','site/img/ph-tombereau.webp','site/img/ph-talus.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(async c=>{await c.addAll(BASE);await Promise.allSettled(LOURD.map(u=>c.add(u)))}).then(()=>self.skipWaiting())));
