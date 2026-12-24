@@ -7,9 +7,11 @@
 <form id="f"><div id="z"><label for="c">Code d'accès</label><input id="c" name="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required><label class="r"><input type="checkbox" id="g"><span>Retenir le code sur cet appareil</span></label></div><button id="b">Ouvrir</button><p id="m" role="status"></p><button id="x" type="button" hidden>Utiliser un autre code</button></form><noscript><p>Cette page a besoin de JavaScript pour s'ouvrir.</p></noscript></main>
 <script>(()=>{const $=i=>document.getElementById(i),D={"fichier":"contenu-3cbaf1a520.bin","poids":5116525,"sel":"zuVbGl5w+nBO56osdH31Cg==","tours":600000,"iv":"/wyKzsTd7Tn1mqFL","ivt":"BxKMyE4ow8BvJftq","temoin":"Y3ggalSlVW7t2KrQVJhUbWzQlg=="},K='ims_code_prive',o=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),dit=t=>{$('m').textContent=t};
 const mem=v=>{try{if(v===undefined)return localStorage.getItem(K)||'';v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}return ''};
+// ?appli : l'application avec carte s'ouvre directement, sans passer par le site
+const AP=location.search==='?appli';
 // lien complet (le code suit le #) ou code retenu : un seul bouton, « Entrer »
-const h0=/^#[A-Za-z0-9-]{16,40}$/.test(location.hash)?location.hash.slice(1):'';if(h0)history.replaceState(null,'',location.pathname);
-const simple=s=>{$('z').hidden=s;$('x').hidden=!s;$('h').textContent=s?'Bienvenue':'Accès réservé';$('t').textContent=s?'Le site et l\'application IMS, en version de travail.':'Saisissez le code qui vous a été remis.';$('b').textContent=s?'Entrer':'Ouvrir'};
+const h0=/^#[A-Za-z0-9-]{16,40}$/.test(location.hash)?location.hash.slice(1):'';if(h0)history.replaceState(null,'',location.pathname+location.search);
+const simple=s=>{$('z').hidden=s;$('x').hidden=!s;$('h').textContent=s?'Bienvenue':'Accès réservé';$('t').textContent=s?(AP?'L\'application IMS avec la carte des titres, en version de travail.':'Le site et l\'application IMS, en version de travail.'):'Saisissez le code qui vous a été remis.';$('b').textContent=s?'Entrer':'Ouvrir'};
 const m0=h0||mem();if(m0){$('c').value=m0;$('g').checked=true;mem(m0);simple(true)}
 addEventListener('hashchange',()=>{if(/^#[A-Za-z0-9-]{16,40}$/.test(location.hash))location.reload()});
 $('x').onclick=()=>{mem('');$('c').value='';$('g').checked=false;dit('');simple(false);$('c').focus()};
@@ -18,5 +20,5 @@ $('f').onsubmit=async e=>{e.preventDefault();const net=$('c').value.toUpperCase(
  try{const s=await crypto.subtle.importKey('raw',new TextEncoder().encode(net),'PBKDF2',false,['deriveKey']);k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:o(D.sel),iterations:D.tours},s,{name:'AES-GCM',length:256},false,['decrypt']);await crypto.subtle.decrypt({name:'AES-GCM',iv:o(D.ivt)},k,o(D.temoin));etape=1;
   mem($('g').checked?$('c').value:'');dit('Téléchargement…');const r=await fetch(D.fichier);if(!r.ok)throw 0;const l=[];let n=0;const q=r.body.getReader();for(;;){const{done,value}=await q.read();if(done)break;l.push(value);n+=value.length;dit('Téléchargement : '+Math.min(99,Math.round(100*n/D.poids))+' %')}
   dit('Ouverture…');const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:o(D.iv)},k,await new Blob(l).arrayBuffer()),h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  document.open();document.write(h);document.close()}
+  const i=h.lastIndexOf('</body>'),v=AP&&i>0?h.slice(0,i)+'<script>document.querySelector(\'a[href="APPLI#application"]\').click()<\/script>'+h.slice(i):h;document.open();document.write(v);document.close()}
  catch(x){dit(etape?'Le téléchargement a échoué. Vérifiez votre connexion, puis recommencez.':'Ce code n\'est pas le bon. Vérifiez-le, puis recommencez.');$('b').disabled=false;if(!etape){mem('');simple(false);$('c').select()}}}})()</script></body></html>
