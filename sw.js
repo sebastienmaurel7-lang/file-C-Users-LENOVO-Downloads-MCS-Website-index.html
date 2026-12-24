@@ -1,4 +1,4 @@
-const V='ims-31',IMG='ims-img-1',MAX=60;
+const V='ims-33',IMG='ims-img-1',MAX=60;
 const BASE=['./','index.html','application.js','commun.js','commun.css','parc.js','pieces.js','situer.js','installer.js','manifest.json','icones/192.png','img/logo_ligne.webp'];
 const LOURD=['lib/leaflet.js','lib/leaflet.css','afrique.json','villes.json','site/index.html','site/contenu.js','site/site.js','site/commun.js','site/commun.css','site/img/logo_ligne.webp','site/img/meandres.webp','site/img/meandres-tel.webp','site/img/fleuve.webp','site/img/ph-carottes-p.webp','site/img/ph-carriere-p.webp','site/img/ph-concassage-p.webp','site/img/ph-foreuse-p.webp','site/img/ph-gisement-3d-g.webp','site/img/ph-goniometre-p.webp','site/img/ph-microscope-p.webp','site/img/ph-pesee-p.webp','site/img/ph-preparation-p.webp','site/img/ph-scanner-carottes-p.webp','site/img/ph-talus-p.webp','site/img/ph-tombereau-p.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(async c=>{await c.addAll(BASE);await Promise.allSettled(LOURD.map(u=>c.add(u)))}).then(()=>self.skipWaiting())));

@@ -159,9 +159,9 @@ const point=o=>{if(o==='titre')return !S.pays?{t:'Choisir votre pays',a:()=>mont
 let ICI={};
 function pas(){if(!ong)return;const i=PAS.findIndex(p=>p[0]===ong),p=ICI=point(ong),fin=i===PAS.length-1,pret=fin&&!$('out').hidden;
  PAS.forEach(([o],k)=>{const b=$('t_'+o),n=k+N1,f=k===i?p.f:point(o).f;if(n)b.dataset.p=f?'\u2713':n;b.classList.toggle('ok',!!f)});
- $('pm1').textContent=i+N1?`Étape ${i+N1} sur ${PAS.length-1+N1}`:'Bienvenue';$('pm2').textContent=p.t;$('pm').classList.toggle('go',!!p.a);$('pm').setAttribute('aria-label',$('pm1').textContent+' : '+p.t+(p.a?', y aller':''));
+ $('pm1').textContent=i+N1?`Étape ${i+N1} sur ${PAS.length-1+N1}`:'Bienvenue';$('pm2').textContent=p.t;$('pm').classList.toggle('go',!!p.a);
  $('pp').disabled=!i;$('pp').setAttribute('aria-label',i?'Étape précédente : '+PAS[i-1][1]:'Première étape');
- const s=fin?(pret?'Envoyer':'Préparer'):i+N1?PAS[i+1][1]:'Commencer';$('ps1').textContent=s;$('ps').setAttribute('aria-label',fin?(pret?'Envoyer mon message':'Préparer mon message'):'Étape suivante : '+PAS[i+1][1]);$('ps').classList.toggle('go',!p.a);$('ps').classList.toggle('bas',fin)}
+ const s=fin?(pret?'Envoyer':'Préparer'):i+N1?PAS[i+1][1]:'Commencer';$('ps1').textContent=s;$('ps').setAttribute('aria-label',fin?(pret?'Envoyer mon message':'Préparer mon message'):(i+N1?'':s+', ')+PAS[i+1][1]+', étape suivante');$('ps').classList.toggle('go',!p.a);$('ps').classList.toggle('bas',fin)}
 function vers(d){const i=PAS.findIndex(p=>p[0]===ong),j=i+d;if(j<0)return;if(j>=PAS.length){if($('out').hidden)$('f').querySelector('[type=submit]').click();else montre($('out').querySelector('.bt'),$('wa'));return}
  document.body.dataset.sens=d>0?'av':'re';parOnglet=true;location.hash=j?PAS[j][0]:'application'}
 $('pp').onclick=()=>vers(-1);$('ps').onclick=()=>vers(1);$('pm').onclick=()=>ICI.a?ICI.a():vers(1);
