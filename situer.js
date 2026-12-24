@@ -21,16 +21,17 @@ function marque(){rep.clearLayers();if(pos)rep.addLayer(L.circleMarker([pos.la,p
 function pose(la,lo,pr){const i=ou(la,lo),k=T.pays,v=i===k?proche(la,lo,k):null;pos={k,la:+la.toFixed(5),lo:+lo.toFixed(5),v:v?v.n:'',d:v?+v.k.toFixed(1):0,t:!v?'Site placé sur la carte':v.k<1?'Site à '+v.n:v.k<=15?'Site près '+de(v.n):'Site à '+Math.round(v.k)+' km '+de(v.n),pr:pr||0,h:i!==k?i||'x':''};marque();dit();m.invalidateSize({pan:false});m.panInside([la,lo],{padding:[40,50]})}
 const cadre=()=>{const f=G.features.find(f=>f.properties.i===T.pays);if(pos)m.setView([pos.la,pos.lo],Math.max(m.getZoom()||0,8));else if(f)m.fitBounds(L.geoJSON(f).getBounds(),{padding:[14,14]});else m.fitBounds([[-35,-18],[37.5,51.5]])};
 const choisit=i=>{T.pays=i;pos=null;pays.setStyle(style);marque();dit();cadre()};
-async function ouvre(e){d=e&&e.currentTarget||null;$('sit').hidden=false;document.documentElement.style.overflow='hidden';$('sitf').focus();
- if(!m){$('sitt').textContent='La carte se charge…';try{[,G,V]=await Promise.all([outil(),lit('afrique.json'),lit('villes.json')])}catch(x){$('sitt').textContent='La carte ne s\'est pas chargée. Vérifiez votre connexion, puis rouvrez-la.';return}
+let voulu=false,encours=false;
+async function ouvre(e){if(e)d=e.currentTarget||null;$('sit').hidden=false;document.documentElement.style.overflow='hidden';$('sitf').focus();
+ if(!m){$('sitt').textContent=voulu?'La carte se charge, votre position suivra…':'La carte se charge…';encours=true;try{[,G,V]=await Promise.all([outil(),lit('afrique.json'),lit('villes.json')])}catch(x){$('sitt').textContent='La carte ne s\'est pas chargée. Vérifiez votre connexion, puis rouvrez-la.';voulu=false;return}finally{encours=false}
   if(m)return;const aire=f=>{const b=L.geoJSON(f).getBounds();return(b.getEast()-b.getWest())*(b.getNorth()-b.getSouth())};G.features.sort((a,b)=>aire(b)-aire(a));m=L.map('sitc',{zoomSnap:.25,minZoom:2,maxZoom:14,maxBounds:[[-48,-42],[50,75]],maxBoundsViscosity:.8,preferCanvas:true,zoomControl:false});m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>').addAttribution('Natural Earth, GeoNames (CC BY 4.0)');
   L.control.zoom({position:'topright',zoomInTitle:'Rapprocher',zoomOutTitle:'Éloigner'}).addTo(m);pays=L.geoJSON(G,{style}).addTo(m);rep=L.layerGroup().addTo(m);noms=L.layerGroup().addTo(m);
   m.on('moveend resize',ecrit);m.on('click',x=>{const{lat:la,lng:lo}=x.latlng;if(!T.pays){const i=ou(la,lo);if(i)choisit(i);return}pose(la,lo)})}
- pos=T.pos;m.invalidateSize();pays.setStyle(style);marque();dit();cadre()}
-const ferme=()=>{$('sit').hidden=true;document.documentElement.style.overflow='';if(d&&d.isConnected)d.focus()};
+ pos=T.pos;m.invalidateSize();pays.setStyle(style);marque();dit();cadre();if(voulu){voulu=false;$('sitg').onclick()}}
+const ferme=()=>{voulu=false;$('sit').hidden=true;document.documentElement.style.overflow='';if(d&&d.isConnected)d.focus()};
 $('sitf').onclick=ferme;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sit').hidden)ferme()});
 $('sitv').onclick=()=>{T.pos=pos;ferme()};$('site').onclick=()=>{pos=null;T.pos=null;marque();dit()};$('sita').onclick=()=>{if(m)choisit('')};
-$('sitg').onclick=()=>{if(!m)return;if(!navigator.geolocation)return dit('Ce navigateur ne donne pas la position. Touchez la carte.');dit('Recherche de votre position…');
+$('sitg').onclick=()=>{if(!m){voulu=true;if(encours)$('sitt').textContent='La carte se charge, votre position suivra…';else ouvre();return}if(!navigator.geolocation)return dit('Ce navigateur ne donne pas la position. Touchez la carte.');dit('Recherche de votre position…');
  navigator.geolocation.getCurrentPosition(g=>{const{latitude:la,longitude:lo,accuracy:p}=g.coords,i=ou(la,lo);if(!T.pays){if(!i)return dit('Vous semblez être hors d\'Afrique. Touchez votre pays sur la carte.');choisit(i)}pose(la,lo,Math.round(p));m.setView([la,lo],11)},
   x=>dit(x.code===1?'Position refusée par le téléphone. Autorisez-la dans les réglages, ou touchez la carte.':'Position introuvable pour l\'instant. Touchez la carte.'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
 document.querySelectorAll('[data-sit]').forEach(b=>b.onclick=ouvre);
