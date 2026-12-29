@@ -162,7 +162,7 @@ const montre=(e,champ)=>{aller(e,e.offsetHeight>innerHeight*.6?'start':'center')
 const GESTE={s:'Choisir un service',fy:'Votre pays',fc:'Votre titre',fn:'Votre nom',fp:'Votre téléphone',fo:'Votre accord'};
 const point=o=>{if(o==='titre')return !S.pays?{t:'Choisir votre pays',a:()=>montre($('pyw'),$('py'))}:MOB?{t:'Quatre étapes'}:X?{f:1,t:'Titre choisi'}:carte()?{t:'Choisir un titre',a:()=>montre($('rch'),$('q'))}:{t:'Pays sans carte'};
  if(o==='diagnostic'){const n=faites(),A=rep();return n>=NQ?{f:1,t:'Diagnostic terminé'}:{t:n?`${n} réponse${n>1?'s':''} sur ${NQ}`:`${NQ} questions`,a:()=>montre(mat()?$('dq').children[DQ.findIndex(q=>A[q[0]]==null)]:$('mat'))}}
- if(o==='cadence')return S.cad&&CV?{f:1,t:CV.split(',')[0]+' à prévoir'}:{t:'Vos chiffres',a:()=>montre($('cad'))};
+ if(o==='cadence')return S.cad&&CV?{f:1,t:CV.split(', ')[0]+' à prévoir'}:{t:'Vos chiffres',a:()=>montre($('cad'))};
  if(o==='dossier'){const n=Object.keys(S.dp).length;return n?{f:plein(),t:`${n} pièce${n>1?'s':''} sur ${DOC.length}`}:{t:'Vos pièces',a:()=>montre($('dp').firstElementChild)}}
  if(!$('out').hidden)return{f:1,t:'Message prêt'};const m=manque()[0];return m?{t:GESTE[m[0].startsWith('s_')?'s':m[0]],a:()=>montre(m[3]?$('dl').firstElementChild:$(m[0]).closest('label'),$(m[0]))}:{t:'Tout est rempli'}};
 let ICI={};
