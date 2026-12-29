@@ -1,5 +1,5 @@
 (()=>{
-const pano=document.getElementById('pano'),vues=[...document.querySelectorAll('svg[data-s]')];if(!pano||!vues.length||!('IntersectionObserver'in window))return;
+const pano=document.getElementById('pano'),vues=[...document.querySelectorAll('svg[data-s]')];if(!pano||!('IntersectionObserver'in window))return;
 const NS='http://www.w3.org/2000/svg',{sin,cos,PI,min,max,abs,hypot,atan2,acos}=Math,calme=matchMedia('(prefers-reduced-motion:reduce)'),
 borne=x=>x<0?0:x>1?1:x,pas=(a,b,t)=>{const x=borne((t-a)/(b-a));return x*x*(3-2*x)},droit=(a,b,t)=>borne((t-a)/(b-a)),mel=(a,b,x)=>a+(b-a)*x,n1=x=>Math.round(x*100)/100,
 at=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])},va=(e,x,y,plus='')=>e.setAttribute('transform',`translate(${n1(x)} ${n1(y)})${plus}`),
@@ -44,15 +44,17 @@ const ET=[
   n.ois.forEach((e,i)=>{const a=t*.42+i*.8,x=i?1618:1577,y=i?124:150;e.setAttribute('transform',`translate(${n1(1650+(i?78:92)*cos(a+2.4))} ${n1(128+(i?16:24)*sin(a+2.4))}) scale(1 ${n1(.8+.35*sin(t*7+i*2))}) translate(${-x} ${-y})`)})}}];
 function drapeaux(n,T){(n.dra||[]).forEach(e=>{const x=+e.getAttribute('d').match(/M(\d+)/)[1];autour(e,x,270,.88+.12*sin(T*4.2+x),1,2.5*sin(T*3.1+x))})}
 
-let marche=!calme.matches,rq=0,avant=0;const S=vues.map((svg,k)=>({svg,i:+svg.dataset.s,vu:false,n:null,t:null,accueil:!!svg.closest('#pg')}));
+let marche=!calme.matches,rq=0,avant=0;const S=vues.map(svg=>({svg,i:+svg.dataset.s,vu:false,n:null,t:null,v:1,accueil:!!svg.closest('#pg')}));
 const prepare=s=>{const e=ET[s.i],n={};s.svg.textContent='';for(const g of pano.children)if(g.dataset.e==='f'||g.dataset.e.includes(s.i))s.svg.appendChild(g.cloneNode(true));s.svg.querySelectorAll('[data-a]').forEach(x=>(n[x.dataset.a]??=[]).push(x));e.pose(n,s.svg);s.n=n;s.t=e.deb-(s.accueil?s.i*.25:0)};
-const image=h=>{rq=0;const dt=min(.05,(h-avant)/1000);avant=h;let vit=false;for(const s of S)if(s.vu){if(!s.n)prepare(s);else s.t+=dt;ET[s.i].joue(s.n,max(ET[s.i].deb,s.t));vit=true}if(vit&&marche&&!document.hidden)rq=requestAnimationFrame(image)};
+const image=h=>{rq=0;const dt=min(.05,(h-avant)/1000);avant=h;let vit=false;for(const s of S)if(s.vu){if(!s.n)prepare(s);else s.t+=dt*s.v;ET[s.i].joue(s.n,max(ET[s.i].deb,s.t));vit||=s.v>0}if(vit&&marche&&!document.hidden)rq=requestAnimationFrame(image)};
 const lance=()=>{if(marche&&!rq&&!document.hidden&&S.some(s=>s.vu)){avant=performance.now();rq=requestAnimationFrame(image)}};
-const vu=new IntersectionObserver(l=>{for(const x of l)S.find(s=>s.svg===x.target).vu=x.isIntersecting;lance()},{rootMargin:'40px 0px'});vues.forEach(v=>vu.observe(v));
+const vu=new IntersectionObserver(l=>{for(const x of l){const s=S.find(s=>s.svg===x.target);if(s)s.vu=x.isIntersecting}lance()},{rootMargin:'40px 0px'});vues.forEach(v=>vu.observe(v));
 document.addEventListener('visibilitychange',lance);
-const bt=[...document.querySelectorAll('[data-arret]')],dit=()=>bt.forEach(b=>{b.textContent=marche?"Arrêter l'animation":"Lancer l'animation"});
+const bt=[...document.querySelectorAll('[data-arret]')],dit=()=>bt.forEach(b=>{const t=marche?"Arrêter l'animation":"Lancer l'animation";if(b.dataset.arret){b.setAttribute('aria-label',t);b.classList.toggle('joue',!marche)}else b.textContent=t});
 const regle=o=>{marche=o;if(!o&&rq){cancelAnimationFrame(rq);rq=0}dit();lance()};
 bt.forEach(b=>b.onclick=()=>regle(!marche));calme.addEventListener?.('change',()=>regle(!calme.matches));dit();
 const he=document.getElementById('he');if(he){const fin=()=>he.classList.remove('arr');he.classList.add('arr');setTimeout(fin,4200);addEventListener('hashchange',fin,{once:true})}
-window.IMSAnime={S,ET,prepare}
+const suivre=svg=>{let s=S.find(s=>s.svg===svg);if(!s){S.push(s={svg,vu:false,v:1});vu.observe(svg)}Object.assign(s,{i:+svg.dataset.s,n:null,t:null});lance();return s};
+const vitesse=(svg,v)=>{const s=S.find(s=>s.svg===svg);if(s){s.v=v;lance()}};
+window.IMSAnime={S,ET,prepare,suivre,vitesse,regle,marche:()=>marche}
 })();
