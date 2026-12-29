@@ -1,6 +1,6 @@
 (()=>{
 const {$,SV,ET,doux,aller,haut,nav}=window.IMSApp,APP='',qa=s=>[...document.querySelectorAll(s)];
-const crop=(i,y,h)=>`<svg viewBox="${i*300} ${y} 300 ${h}" aria-hidden="true"><use href="#pano"/></svg>`;
+const crop=(i,y,h)=>`<svg data-s="${i}" viewBox="${i*300} ${y} 300 ${h}" aria-hidden="true"><use href="#pano"/></svg>`;
 $('pg').innerHTML=ET.map((e,i)=>`<li><a href="#services-${i+1}"><span class="t"><i>${i+1}</i><b>${e[0]}</b><span>${e[5]}</span></span>${crop(i,44,416)}</a></li>`).join('');
 const lien=k=>APP?`href="${APP}#demande-${k.replace(/ /g,'-')}"`:`target="_blank" rel="noopener" href="https://wa.me/2250799565360?text=${encodeURIComponent('Bonjour IMS, je souhaite vous parler de ce service : '+k.split(' ').map(x=>SV[x][0]).join(' ; ')+'.\nTitre ou localité : \nMatière : \nAvancement : ').replace(/'/g,'%27')}"`,
 ask=k=>`<a class="b" ${lien(k)}>Demander ce service</a>`;
@@ -42,6 +42,7 @@ function route({prem,meme,y}){const h=location.hash.slice(1),sv=h.match(/^servic
 const menu=o=>{$('hd').classList.toggle('on',o);$('mn').setAttribute('aria-expanded',o)};
 $('mn').onclick=()=>menu(!$('hd').classList.contains('on'));
 document.addEventListener('click',e=>{if(!e.target.closest('#hd'))menu(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&$('hd').classList.contains('on')){menu(false);$('mn').focus()}});
+qa('[data-arret]').forEach(b=>b.hidden=false);addEventListener('load',()=>{if(!window.IMSAnime)qa('[data-arret]').forEach(b=>b.hidden=true)});
 nav(route);
 const ph=qa('[data-ph]'),V=$('vis');let pi=0,px=null;
 const voir=i=>{pi=(i+ph.length)%ph.length;const m=ph[pi].firstElementChild;$('vim').src=m.src;$('vim').alt=m.alt;$('vle').textContent=ph[pi].nextElementSibling.textContent;$('vnb').textContent=`${pi+1} sur ${ph.length}`};
