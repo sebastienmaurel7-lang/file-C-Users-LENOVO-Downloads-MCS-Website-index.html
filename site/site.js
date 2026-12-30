@@ -79,6 +79,18 @@ V.addEventListener('close',()=>{document.documentElement.style.overflow='';if(lo
 V.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();voir(pi+d)}});
 $('vim').addEventListener('touchstart',e=>{px=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 $('vim').addEventListener('touchend',e=>{if(!px||e.touches.length)return;const t=e.changedTouches[0],x=t.clientX-px[0],y=t.clientY-px[1];px=null;if(Math.abs(x)>45&&Math.abs(x)>2*Math.abs(y)&&!(window.visualViewport&&visualViewport.scale>1.05))voir(pi+(x<0?1:-1))});
+const VU={};
+const lire=async(b,n)=>{if(VU[n])return VU[n];const du=b.querySelector('.du'),e=$('v:'+n);
+ if(window.IMSVideo)VU[n]=URL.createObjectURL(await window.IMSVideo(n,p=>{du.textContent='Chargement '+p+' %'}));
+ else if(e)VU[n]=URL.createObjectURL(new Blob([Uint8Array.from(atob(e.textContent),c=>c.charCodeAt(0))],{type:'video/mp4'}));
+ else VU[n]='img/vi-'+n+'.mp4';return VU[n]};
+qa('[data-vi]').forEach(b=>{const n=b.dataset.vi,leg=b.nextElementSibling.textContent,du=b.querySelector('.du'),d0=du.textContent,rate=()=>{du.textContent=d0;$('vim0').textContent='La vidéo n\'a pas pu se charger. Vérifiez votre connexion, puis touchez-la de nouveau.'};
+ b.setAttribute('aria-label',`Lire la vidéo : ${leg}, ${d0.replace(' s',' secondes')}`);
+ b.onclick=async()=>{if(b.dataset.cours)return;b.dataset.cours=1;$('vim0').textContent='';const v=document.createElement('video'),i=b.querySelector('img');
+  Object.assign(v,{controls:true,muted:true,playsInline:true,poster:i.src,width:i.width,height:i.height});v.setAttribute('playsinline','');v.setAttribute('aria-label',i.alt);
+  v.onplay=()=>qa('#v_photos video').forEach(x=>{if(x!==v)x.pause()});v.onerror=()=>{delete VU[n];if(v.isConnected)v.replaceWith(b);rate()};
+  try{v.src=await lire(b,n);du.textContent=d0;b.replaceWith(v);if(location.hash==='#photos'){v.focus({preventScroll:true});v.play().catch(()=>{})}}catch(e){rate()}delete b.dataset.cours}});
+addEventListener('hashchange',()=>{if(location.hash!=='#photos')qa('#v_photos video').forEach(v=>v.pause())});
 addEventListener('load',()=>{if(navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType)))return;setTimeout(()=>qa('img[loading=lazy]').forEach(i=>{if(!i.closest('#v_photos'))new Image().src=i.src}),1200)});
 const ids=()=>qa('#avp textarea,#avp select,#cf input,#cf textarea');
 window.claude?.hot?.snapshot?.(()=>({v:ids().map(e=>[e.id,e.value]),k:motif()}));
