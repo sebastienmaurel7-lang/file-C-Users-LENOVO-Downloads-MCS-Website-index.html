@@ -40,6 +40,7 @@ qa('[data-os]').forEach(p=>{const l=p.dataset.os==='engagements'?[...C.engagemen
 const MO={titre:['Étudier un titre ou un site',['pays','lieu','titre','matiere'],['Copie du titre ou de la demande','Coordonnées des bornes','Analyses ou études déjà faites']],
 equiper:['Équiper une mine ou une carrière',['pays','lieu','matiere','cadence'],['Matériau et taille du plus gros bloc','Produits voulus, avec leurs tailles','Énergie sur place : réseau ou groupe','Photos du site et du matériel actuel']],
 exploiter:['Confier l\'exploitation d\'un site',['pays','lieu','titre','matiere'],['Copie du titre','Dernier rapport d\'activité','Étude ou plan d\'exploitation']],
+implanter:['Trouver un site à exploiter',['pays','matiere','cadence'],['Présentation de votre société','Extrait du registre du commerce','Budget, calendrier et origine des fonds']],
 partenaire:['Financer ou s\'associer à un projet',['pays','matiere'],['Présentation de votre société','Montant ou apport envisagé','Pays et matières recherchés']],
 fournisseur:['Proposer du matériel ou une sous-traitance',['pays','offre'],['Fiches techniques et tarifs','Délais, garantie et zone couverte','Extrait du registre du commerce']],
 emploi:['Proposer ma candidature',['pays','metier'],['CV avec les dates','Diplômes et habilitations']],
